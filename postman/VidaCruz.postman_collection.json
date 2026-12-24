@@ -1,0 +1,1444 @@
+{
+  "info": {
+    "name": "VidaCruz · Evaluación",
+    "description": "Selecciona el entorno y define apiKey localmente. Ejecuta todas las carpetas en orden con los SLA originales. Crea seis casos sintéticos y les da de alta. Tiempo de espera recomendado 65 segundos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 · Acceso y validación",
+      "description": "Pruebas negativas. El error debe identificar el campo.",
+      "item": [
+        {
+          "name": "Sin clave",
+          "request": {
+            "method": "GET",
+            "url": "{{asistente}}/asistente/estado-urgencias",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ID inexistente",
+          "request": {
+            "method": "GET",
+            "url": "{{triage}}/triage/pacientes/00000000-0000-0000-0000-000000000000",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · nombreCompleto",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"AB\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"nombreCompleto\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · edad",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 121,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"edad\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · frecuenciaCardiaca",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 19,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"frecuenciaCardiaca\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · presionSistolica",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 261,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"presionSistolica\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · presionDiastolica",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 161,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"presionDiastolica\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · spo2",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 69,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"spo2\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · temperatura",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 42.1,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"temperatura\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · dolor",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 11,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"dolor\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · gcs",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 2,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"gcs\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fuera de rango · quejaPrincipal",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Campo indicado\",()=>pm.expect(JSON.stringify(r)).to.include(\"quejaPrincipal\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Diastólica igual a sistólica",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E4\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 72,\n  \"presionSistolica\": 120,\n  \"presionDiastolica\": 120,\n  \"spo2\": 99,\n  \"temperatura\": 36.5,\n  \"dolor\": 2,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Herida por cortar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "if(pm.response.code===400){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Presiones incompatibles\",()=>pm.expect(r.message).to.include(\"presionDiastolica\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Clasificación y eventos",
+      "description": "Se guarda el conteo inicial para admitir pacientes previos. Ejecutar sin otros clientes modificando la cola simultáneamente.",
+      "item": [
+        {
+          "name": "Conteo de referencia",
+          "request": {
+            "method": "GET",
+            "url": "{{asistente}}/asistente/estado-urgencias",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"desde\",new Date(Date.now()-60000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.collectionVariables.set(\"base\",JSON.stringify(r));",
+                  "pm.test(\"Cinco niveles\",()=>pm.expect(Object.keys(r)).to.have.lengthOf(5));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E1 · CRITICO",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"E1\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "if(pm.response.code===201){",
+                  "const r=pm.response.json();",
+                  "pm.collectionVariables.set(\"E1\",r.id);",
+                  "pm.test(\"Nivel y SLA\",()=>{pm.expect(r.nivel).to.equal(\"CRITICO\");pm.expect(r.slaMinutos).to.equal(5);});",
+                  "pm.test(\"Identidad, registro y correlación\",()=>{pm.expect(r.id).to.match(/^[a-f0-9-]{36}$/i);pm.expect(r.estado).to.equal(\"REGISTRADO\");pm.expect(Date.parse(r.fechaRegistro)).to.be.a(\"number\").and.not.NaN;pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.equal(true);});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E2 · URGENTE",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E2\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 95,\n  \"presionSistolica\": 150,\n  \"presionDiastolica\": 95,\n  \"spo2\": 91,\n  \"temperatura\": 37,\n  \"dolor\": 4,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dificultad para respirar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"E2\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "if(pm.response.code===201){",
+                  "const r=pm.response.json();",
+                  "pm.collectionVariables.set(\"E2\",r.id);",
+                  "pm.test(\"Nivel y SLA\",()=>{pm.expect(r.nivel).to.equal(\"URGENTE\");pm.expect(r.slaMinutos).to.equal(10);});",
+                  "pm.test(\"Identidad, registro y correlación\",()=>{pm.expect(r.id).to.match(/^[a-f0-9-]{36}$/i);pm.expect(r.estado).to.equal(\"REGISTRADO\");pm.expect(Date.parse(r.fechaRegistro)).to.be.a(\"number\").and.not.NaN;pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.equal(true);});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E3 · URGENTE_2",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E3\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 88,\n  \"presionSistolica\": 130,\n  \"presionDiastolica\": 85,\n  \"spo2\": 98,\n  \"temperatura\": 38.2,\n  \"dolor\": 6,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Fiebre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"E3\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "if(pm.response.code===201){",
+                  "const r=pm.response.json();",
+                  "pm.collectionVariables.set(\"E3\",r.id);",
+                  "pm.test(\"Nivel y SLA\",()=>{pm.expect(r.nivel).to.equal(\"URGENTE_2\");pm.expect(r.slaMinutos).to.equal(30);});",
+                  "pm.test(\"Identidad, registro y correlación\",()=>{pm.expect(r.id).to.match(/^[a-f0-9-]{36}$/i);pm.expect(r.estado).to.equal(\"REGISTRADO\");pm.expect(Date.parse(r.fechaRegistro)).to.be.a(\"number\").and.not.NaN;pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.equal(true);});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E4 · NO_URGENTE",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E4\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 72,\n  \"presionSistolica\": 120,\n  \"presionDiastolica\": 80,\n  \"spo2\": 99,\n  \"temperatura\": 36.5,\n  \"dolor\": 2,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Herida por cortar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"E4\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "if(pm.response.code===201){",
+                  "const r=pm.response.json();",
+                  "pm.collectionVariables.set(\"E4\",r.id);",
+                  "pm.test(\"Nivel y SLA\",()=>{pm.expect(r.nivel).to.equal(\"NO_URGENTE\");pm.expect(r.slaMinutos).to.equal(60);});",
+                  "pm.test(\"Identidad, registro y correlación\",()=>{pm.expect(r.id).to.match(/^[a-f0-9-]{36}$/i);pm.expect(r.estado).to.equal(\"REGISTRADO\");pm.expect(Date.parse(r.fechaRegistro)).to.be.a(\"number\").and.not.NaN;pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.equal(true);});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E5 · NO_URGENTE_2",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E5\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 70,\n  \"presionSistolica\": 115,\n  \"presionDiastolica\": 75,\n  \"spo2\": 99,\n  \"temperatura\": 36.4,\n  \"dolor\": 0,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Renovación de recetario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"E5\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "if(pm.response.code===201){",
+                  "const r=pm.response.json();",
+                  "pm.collectionVariables.set(\"E5\",r.id);",
+                  "pm.test(\"Nivel y SLA\",()=>{pm.expect(r.nivel).to.equal(\"NO_URGENTE_2\");pm.expect(r.slaMinutos).to.equal(120);});",
+                  "pm.test(\"Identidad, registro y correlación\",()=>{pm.expect(r.id).to.match(/^[a-f0-9-]{36}$/i);pm.expect(r.estado).to.equal(\"REGISTRADO\");pm.expect(Date.parse(r.fechaRegistro)).to.be.a(\"number\").and.not.NaN;pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.equal(true);});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E6 · CRITICO",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E6\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 35,\n  \"presionSistolica\": 80,\n  \"presionDiastolica\": 50,\n  \"spo2\": 85,\n  \"temperatura\": 35.9,\n  \"dolor\": 0,\n  \"gcs\": 6,\n  \"quejaPrincipal\": \"Inconsciente\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"E6\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "if(pm.response.code===201){",
+                  "const r=pm.response.json();",
+                  "pm.collectionVariables.set(\"E6\",r.id);",
+                  "pm.test(\"Nivel y SLA\",()=>{pm.expect(r.nivel).to.equal(\"CRITICO\");pm.expect(r.slaMinutos).to.equal(5);});",
+                  "pm.test(\"Identidad, registro y correlación\",()=>{pm.expect(r.id).to.match(/^[a-f0-9-]{36}$/i);pm.expect(r.estado).to.equal(\"REGISTRADO\");pm.expect(Date.parse(r.fechaRegistro)).to.be.a(\"number\").and.not.NaN;pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.equal(true);});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Seis registros activos",
+          "request": {
+            "method": "GET",
+            "url": "{{asistente}}/asistente/estado-urgencias",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "const base=JSON.parse(pm.collectionVariables.get(\"base\"));",
+                  "const ok=Object.entries(base).every(([k,v])=>r[k]===v+(k===\"CRITICO\"?2:1));",
+                  "const n=Number(pm.collectionVariables.get(\"intentos\")||0);",
+                  "if(!ok && n<15){pm.collectionVariables.set(\"intentos\",n+1);setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestName);}else{pm.collectionVariables.unset(\"intentos\");pm.test(\"Proyección Redis actualizada\",()=>pm.expect(ok).to.equal(true));}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Estados y reporte",
+      "description": "Las altas directas no aportan tiempos de espera.",
+      "item": [
+        {
+          "name": "Detalle E1",
+          "request": {
+            "method": "GET",
+            "url": "{{triage}}/triage/pacientes/{{E1}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Datos y tiempo\",()=>{pm.expect(r.datos.frecuenciaCardiaca).to.equal(130);pm.expect(r.escalado).to.equal(false);pm.expect(r.segundosEnEstado).to.be.at.least(0);});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E1 → EN_CONSULTA",
+          "request": {
+            "method": "PATCH",
+            "url": "{{triage}}/triage/pacientes/{{E1}}/estado",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_CONSULTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Estado actualizado\",()=>pm.expect(r.estado).to.equal(\"EN_CONSULTA\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "En consulta sigue activo",
+          "request": {
+            "method": "GET",
+            "url": "{{asistente}}/asistente/estado-urgencias",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "const base=JSON.parse(pm.collectionVariables.get(\"base\"));",
+                  "const ok=Object.entries(base).every(([k,v])=>r[k]===v+(k===\"CRITICO\"?2:1));",
+                  "const n=Number(pm.collectionVariables.get(\"intentos\")||0);",
+                  "if(!ok && n<15){pm.collectionVariables.set(\"intentos\",n+1);setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestName);}else{pm.collectionVariables.unset(\"intentos\");pm.test(\"Proyección Redis actualizada\",()=>pm.expect(ok).to.equal(true));}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E1 → ALTA",
+          "request": {
+            "method": "PATCH",
+            "url": "{{triage}}/triage/pacientes/{{E1}}/estado",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ALTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Estado actualizado\",()=>pm.expect(r.estado).to.equal(\"ALTA\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E2 → ALTA",
+          "request": {
+            "method": "PATCH",
+            "url": "{{triage}}/triage/pacientes/{{E2}}/estado",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ALTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Estado actualizado\",()=>pm.expect(r.estado).to.equal(\"ALTA\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E3 → ALTA",
+          "request": {
+            "method": "PATCH",
+            "url": "{{triage}}/triage/pacientes/{{E3}}/estado",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ALTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Estado actualizado\",()=>pm.expect(r.estado).to.equal(\"ALTA\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E4 → ALTA",
+          "request": {
+            "method": "PATCH",
+            "url": "{{triage}}/triage/pacientes/{{E4}}/estado",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ALTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Estado actualizado\",()=>pm.expect(r.estado).to.equal(\"ALTA\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E5 → ALTA",
+          "request": {
+            "method": "PATCH",
+            "url": "{{triage}}/triage/pacientes/{{E5}}/estado",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ALTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Estado actualizado\",()=>pm.expect(r.estado).to.equal(\"ALTA\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E6 → ALTA",
+          "request": {
+            "method": "PATCH",
+            "url": "{{triage}}/triage/pacientes/{{E6}}/estado",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ALTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Estado actualizado\",()=>pm.expect(r.estado).to.equal(\"ALTA\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E1 → EN_CONSULTA · rechazada",
+          "request": {
+            "method": "PATCH",
+            "url": "{{triage}}/triage/pacientes/{{E1}}/estado",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_CONSULTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+                  "if(pm.response.code===409){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Conflicto descriptivo\",()=>pm.expect(r.message).to.include(\"ALTA\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conteo restaurado",
+          "request": {
+            "method": "GET",
+            "url": "{{asistente}}/asistente/estado-urgencias",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "const base=JSON.parse(pm.collectionVariables.get(\"base\"));",
+                  "const ok=Object.entries(base).every(([k,v])=>r[k]===v+0);",
+                  "const n=Number(pm.collectionVariables.get(\"intentos\")||0);",
+                  "if(!ok && n<15){pm.collectionVariables.set(\"intentos\",n+1);setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestName);}else{pm.collectionVariables.unset(\"intentos\");pm.test(\"Proyección Redis actualizada\",()=>pm.expect(ok).to.equal(true));}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte por hora y p95",
+          "request": {
+            "method": "GET",
+            "url": "{{triage}}/triage/reportes/operacion?desde={{desde}}&hasta={{hasta}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"hasta\",new Date(Date.now()+60000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Registros, sumas y percentil\",()=>{pm.expect(r.reduce((s,x)=>s+x.total,0)).to.be.at.least(6);pm.expect(r.some(x=>x.p95_minutos>=0&&typeof x.promedio_minutos===\"number\"&&typeof x.p95_minutos===\"number\")).to.equal(true);r.forEach(x=>pm.expect(x.total).to.equal(x.critico+x.urgente+x.urgente_2+x.no_urgente+x.no_urgente_2));});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rango invertido",
+          "request": {
+            "method": "GET",
+            "url": "{{triage}}/triage/reportes/operacion?desde={{hasta}}&hasta={{desde}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bandeja médica",
+          "request": {
+            "method": "GET",
+            "url": "{{asistente}}/asistente/alertas",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Bandeja\",()=>pm.expect(r).to.be.an(\"array\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Asistente clínico",
+      "description": "El contenido debe corresponder a la sección citada.",
+      "item": [
+        {
+          "name": "¿Cuáles son las medidas iniciales ante una crisis hipertensiva?",
+          "request": {
+            "method": "POST",
+            "url": "{{asistente}}/asistente/consulta",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"¿Cuáles son las medidas iniciales ante una crisis hipertensiva?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Cita y fragmento\",()=>{pm.expect(r.fuentes).to.deep.equal([{protocolo:\"PROTO-001\",seccion:\"Medidas iniciales\"}]);pm.expect(r.respuesta).to.include(\"5 minutos de reposo\");});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "¿Cuándo se administra el primer antibiótico en sepsis?",
+          "request": {
+            "method": "POST",
+            "url": "{{asistente}}/asistente/consulta",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"¿Cuándo se administra el primer antibiótico en sepsis?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Cita y fragmento\",()=>{pm.expect(r.fuentes).to.deep.equal([{protocolo:\"PROTO-002\",seccion:\"Acciones iniciales\"}]);pm.expect(r.respuesta).to.include(\"primera hora\");});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "¿Cómo se clasifica la deshidratación pediátrica?",
+          "request": {
+            "method": "POST",
+            "url": "{{asistente}}/asistente/consulta",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"¿Cómo se clasifica la deshidratación pediátrica?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Cita y fragmento\",()=>{pm.expect(r.fuentes).to.deep.equal([{protocolo:\"PROTO-003\",seccion:\"Clasificación\"}]);pm.expect(r.respuesta).to.include(\"pérdida\");});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "¿Cuál es el tratamiento de primera línea para la diabetes tipo 2?",
+          "request": {
+            "method": "POST",
+            "url": "{{asistente}}/asistente/consulta",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"¿Cuál es el tratamiento de primera línea para la diabetes tipo 2?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Sin contenido inventado\",()=>pm.expect(r).to.deep.equal({respuesta:\"no existe protocolo disponible\",fuentes:[]}));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

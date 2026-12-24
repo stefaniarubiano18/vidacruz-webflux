@@ -1,0 +1,201 @@
+{
+  "info": {
+    "name": "VidaCruz · SLA real",
+    "description": "Ejecutar la colección completa con Runner. Dura unos 5 minutos y medio. Solo para SLA crítico de cinco minutos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Escalamiento crítico",
+      "description": "No ejecutar a la vez que la colección principal.",
+      "item": [
+        {
+          "name": "E1 · CRITICO",
+          "request": {
+            "method": "POST",
+            "url": "{{triage}}/triage/pacientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Caso sintético E1\",\n  \"edad\": 31,\n  \"frecuenciaCardiaca\": 130,\n  \"presionSistolica\": 180,\n  \"presionDiastolica\": 110,\n  \"spo2\": 97,\n  \"temperatura\": 36.8,\n  \"dolor\": 8,\n  \"gcs\": 15,\n  \"quejaPrincipal\": \"Dolor torácico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"E1\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\",()=>pm.response.to.have.status(201));",
+                  "if(pm.response.code===201){",
+                  "const r=pm.response.json();",
+                  "pm.collectionVariables.set(\"E1\",r.id);",
+                  "pm.test(\"Nivel y SLA\",()=>{pm.expect(r.nivel).to.equal(\"CRITICO\");pm.expect(r.slaMinutos).to.equal(5);});",
+                  "pm.test(\"Identidad, registro y correlación\",()=>{pm.expect(r.id).to.match(/^[a-f0-9-]{36}$/i);pm.expect(r.estado).to.equal(\"REGISTRADO\");pm.expect(Date.parse(r.fechaRegistro)).to.be.a(\"number\").and.not.NaN;pm.expect(pm.response.headers.has(\"X-Correlation-ID\")).to.equal(true);});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Esperar vencimiento",
+          "request": {
+            "method": "GET",
+            "url": "{{triage}}/triage/pacientes/{{E1}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "const t=Date.now()-Date.parse(r.fechaRegistro);",
+                  "if(!r.escalado && t<360000){setTimeout(()=>{},8000);pm.execution.setNextRequest(pm.info.requestName);}else{pm.test(\"Escalado sin cambio de estado\",()=>{pm.expect(r.escalado).to.equal(true);pm.expect(r.estado).to.equal(\"REGISTRADO\");});}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Solo una alerta",
+          "request": {
+            "method": "GET",
+            "url": "{{asistente}}/asistente/alertas",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "setTimeout(()=>{},11000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "const ok=r.filter(a=>a.id===pm.collectionVariables.get(\"E1\")&&a.tipo===\"paciente_escalado\").length===1;",
+                  "const n=Number(pm.collectionVariables.get(\"intentos\")||0);",
+                  "if(!ok && n<15){pm.collectionVariables.set(\"intentos\",n+1);setTimeout(()=>{},1000);pm.execution.setNextRequest(pm.info.requestName);}else{pm.collectionVariables.unset(\"intentos\");pm.test(\"Aviso único\",()=>pm.expect(ok).to.equal(true));}",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "E1 → ALTA",
+          "request": {
+            "method": "PATCH",
+            "url": "{{triage}}/triage/pacientes/{{E1}}/estado",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ALTA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Estado actualizado\",()=>pm.expect(r.estado).to.equal(\"ALTA\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Flag persistente",
+          "request": {
+            "method": "GET",
+            "url": "{{triage}}/triage/pacientes/{{E1}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Alta conserva escalamiento\",()=>{pm.expect(r.estado).to.equal(\"ALTA\");pm.expect(r.escalado).to.equal(true);});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

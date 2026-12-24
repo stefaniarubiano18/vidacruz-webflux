@@ -11,7 +11,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties={"spring.kafka.listener.auto-startup=false","spring.kafka.bootstrap-servers=localhost:9092",
-        "spring.data.redis.host=localhost"})
+        "spring.data.redis.host=localhost","OLLAMA_URL=http://127.0.0.1:1"})
 class ArranqueTest {
     static final String KEY=UUID.randomUUID().toString();
     @DynamicPropertySource static void secretos(DynamicPropertyRegistry r) {
@@ -19,6 +19,12 @@ class ArranqueTest {
         r.add("DB_PASSWORD",()->KEY);
     }
     @Autowired WebTestClient client;
+    @Test void proveedorInaccesibleDevuelve503() {
+        client.post().uri("/asistente/consulta").header("X-API-Key",KEY)
+            .bodyValue(Map.of("pregunta","¿Cuáles son las medidas iniciales ante una crisis hipertensiva?"))
+            .exchange().expectStatus().isEqualTo(503).expectBody()
+            .jsonPath("$.message").isEqualTo("Asistente temporalmente no disponible. Reintente más tarde.");
+    }
     @Test void sinProtocolo() {
         client.post().uri("/asistente/consulta").header("X-API-Key",KEY)
             .bodyValue(Map.of("pregunta","¿Cómo se trata la diabetes tipo 2?"))
