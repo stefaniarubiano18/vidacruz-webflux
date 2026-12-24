@@ -1,4 +1,4 @@
-param([string]$Region="eastus2",[string]$Version="afc09a8")
+param([string]$Region="eastus2",[string]$Version="afc09a8",[string]$VersionAsistente="vector-v1")
 $ErrorActionPreference="Stop"
 $id=az account show --query id -o tsv
 $sub=az rest --url "https://management.azure.com/subscriptions/${id}?api-version=2022-12-01" | ConvertFrom-Json
@@ -44,7 +44,7 @@ $containers=@(
     $cache
     (New-VidaContainer "kafka" "apache/kafka:3.9.1" 0.40 $kafka)
     (New-VidaContainer "triage" "$reg/triage:$Version" 0.40 ($java+@{DB_URL="r2dbc:postgresql://localhost:5432/vida"}) 8080)
-    (New-VidaContainer "asistente" "$reg/asistente:$Version" 0.40 ($java+@{SERVER_PORT="8081";REDIS="localhost";OLLAMA_URL="http://localhost:11434"}) 8081)
+    (New-VidaContainer "asistente" "$reg/asistente:$VersionAsistente" 0.40 ($java+@{SERVER_PORT="8081";REDIS="localhost";OLLAMA_URL="http://localhost:11434"}) 8081)
     (New-VidaContainer "ollama" "$reg/ollama:v2" 1.0 @{})
 )
 $body=@{
@@ -67,4 +67,3 @@ try {
     az rest --method put --url "https://management.azure.com$base/Microsoft.App/containerApps/vidacruz?api-version=2025-01-01" --body "@$tmp" --query properties.provisioningState
     if ($LASTEXITCODE) {throw "Error de despliegue"}
 } finally { Remove-Item -LiteralPath $tmp }
-

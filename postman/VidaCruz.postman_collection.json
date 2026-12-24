@@ -1437,6 +1437,80 @@
               }
             }
           ]
+        },
+        {
+          "name": "¿Qué pasos seguir ante una crisis hipertensiva?",
+          "request": {
+            "method": "POST",
+            "url": "{{asistente}}/asistente/consulta",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"¿Qué pasos seguir ante una crisis hipertensiva?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Cita y fragmento\",()=>{pm.expect(r.fuentes).to.deep.equal([{protocolo:\"PROTO-001\",seccion:\"Medidas iniciales\"}]);pm.expect(r.respuesta).to.include(\"5 minutos de reposo\");});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "¿Cuánto cuesta atender una sepsis?",
+          "request": {
+            "method": "POST",
+            "url": "{{asistente}}/asistente/consulta",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"¿Cuánto cuesta atender una sepsis?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "if(pm.response.code===200){",
+                  "const r=pm.response.json();",
+                  "pm.test(\"Sin contenido inventado\",()=>pm.expect(r).to.deep.equal({respuesta:\"no existe protocolo disponible\",fuentes:[]}));",
+                  "}"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

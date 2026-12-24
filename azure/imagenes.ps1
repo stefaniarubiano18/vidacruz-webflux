@@ -1,4 +1,4 @@
-param([string]$Region="eastus2",[string]$Version="afc09a8")
+param([string]$Region="eastus2",[string]$Version="afc09a8",[string]$VersionAsistente="vector-v1")
 $ErrorActionPreference="Stop"
 $id=az account show --query id -o tsv
 $sub=az rest --url "https://management.azure.com/subscriptions/${id}?api-version=2022-12-01" | ConvertFrom-Json
@@ -11,8 +11,9 @@ az acr login -n $registry
 foreach ($module in "triage","asistente"){
     $image=docker compose images -q $module
     if (!$image) {throw "Iniciar Compose antes de empaquetar"}
-    docker tag $image "$hostName/${module}:$Version"
-    docker push "$hostName/${module}:$Version"
+    $tag=if ($module -eq "asistente") {$VersionAsistente} else {$Version}
+    docker tag $image "$hostName/${module}:$tag"
+    docker push "$hostName/${module}:$tag"
 }
 $ctx=New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
 $ollama=docker compose ps -q ollama

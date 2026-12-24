@@ -13,7 +13,7 @@ La réplica única con 2,5 vCPU y 5 GiB mantiene activos los procesos de SLA y K
 Requisitos: Azure CLI autenticada en la suscripción de prueba con límite activo, PowerShell 7, Docker con las imágenes locales creadas por iniciar.ps1 y el modelo descargado. Ejecutar desde la raíz en una suscripción nueva. El despliegue consume crédito. No cambiar a pago por uso.
 
 1. Ejecutar azure/preparar.ps1 una vez. Esperar a que el entorno indique Succeeded. La propagación de permisos puede tardar varios minutos.
-2. Ejecutar azure/imagenes.ps1. Construye la imagen de CPU usando solo los archivos del modelo, sin copiar claves de Ollama. Las etiquetas afc09a8 corresponden a las imágenes Java probadas.
+2. Ejecutar azure/imagenes.ps1. Construye la imagen de CPU usando solo los archivos del modelo, sin copiar claves de Ollama. Se utilizan las etiquetas afc09a8 para triage y vector-v1 para asistente. Los parámetros Version y VersionAsistente permiten identificar sus imágenes por separado.
 3. Ejecutar azure/deploy.ps1. Se crea .env.azure si no existe. Conservarlo en privado. Azure recibe los secretos y entrega la URL mediante la propiedad properties.configuration.ingress.fqdn de la aplicación vidacruz.
 4. Esperar una revisión sana y probar las llamadas del README con la base HTTPS y la clave de Azure. El estado de urgencias debe rechazar las solicitudes sin clave con HTTP 401.
 

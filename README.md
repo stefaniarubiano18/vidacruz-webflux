@@ -43,12 +43,12 @@ flowchart LR
   K --> A[Asistente WebFlux]
   Cliente --> A
   A --> R[(Redis)]
-  A --> S[Spring AI y corpus]
+  A --> S[Spring AI e índice TF-IDF]
   S --> O[Ollama]
   A -->|SSE| Equipo
 ```
 
-Java 21, Spring Boot 3, Maven, Reactor. Dos aplicaciones independientes y un módulo común de autenticación. Los controladores coordinan operaciones reactivas, la clasificación es una función pura y PostgreSQL aplica las condiciones concurrentes. Ver [decisiones](docs/decisiones.md).
+Java 21, Spring Boot 3, Maven, Reactor. Dos aplicaciones independientes y un módulo común de autenticación. Los controladores coordinan operaciones reactivas, la clasificación es una función pura y PostgreSQL aplica las condiciones concurrentes. El asistente recupera las secciones mediante vectores TF-IDF en memoria y similitud del coseno. Ver [decisiones](docs/decisiones.md).
 
 - RN-01 evalúa la mayor gravedad primero. Solo se especializa el nivel 4 en nivel 5 si la queja corresponde a la lista administrativa, ignorando mayúsculas y espacios externos.
 - RF-05 agrupa por hora UTC del registro en el intervalo [desde,hasta). Las altas directas y esperas abiertas cuentan como registros y se excluyen del promedio y p95. Se omiten horas vacías.
@@ -64,4 +64,3 @@ Java 21 y Maven 3.9. Ejecutar `mvn verify`. Para incluir ApiTest, definir TEST_D
 ## Entrega
 
 [Demo en Azure Container Apps](https://vidacruz.agreeableglacier-cd8bde33.eastus2.azurecontainerapps.io) · [Infraestructura e instrucciones](docs/azure.md). Para las pruebas remotas, utilizar la clave de Azure entregada por canal privado. El entorno de demostración usa almacenamiento efímero y solo admite datos ficticios.
-
