@@ -3,3 +3,7 @@
 **/target
 *.cmd
 k8s
+**/*.pem
+**/*.key
+**/.env*
+

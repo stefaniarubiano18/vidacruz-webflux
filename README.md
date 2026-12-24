@@ -1,16 +1,64 @@
-# VidaCruz · Paso 1
+# VidaCruz | Triaje y consulta de protocolos
 
-El módulo triage implementa la clasificación RN-01 del ejercicio. No es un sistema validado para uso clínico.
+Ejercicio técnico con datos sintéticos. Las reglas y textos proceden del enunciado. No utilizar para atención clínica real.
 
-Con Java 21 y Maven 3.9, ejecutar `mvn test` desde la raíz. En este equipo también se puede ejecutar `.\probar.cmd` desde esta carpeta con las herramientas locales preparadas en work.
+## Arranque local
 
-## Cómo leer el código
+Requisitos: Docker con Compose v2, contenedores Linux, PowerShell y conexión para descargar imágenes y el modelo. Desde esta carpeta ejecutar:
 
-1. Abrir NivelTest.java. Cada fila incluye caso, frecuencia cardíaca, presión sistólica, SpO2, temperatura, dolor, Glasgow, queja y resultado esperado.
-2. Seguir E2 en Nivel.java. La saturación de 91 determina URGENTE antes de evaluar la frecuencia de 95.
-3. Comparar E5 y Prioridad. Interpretamos el nivel 5 como una especialización del 4. Solo se revisa la lista administrativa tras descartar los niveles 1 a 3. Se ignoran mayúsculas y espacios externos.
-4. La diastólica y la edad deben validarse al registrar al paciente. No intervienen en RN-01. La función presupone entradas válidas.
+```powershell
+./iniciar.ps1
+```
 
-## Próxima entrega parcial
+El script crea un archivo .env local con dos valores aleatorios si no existe y ejecuta `docker compose up --build -d`. En otros sistemas definir API_KEY y DB_PASSWORD en el entorno antes de ejecutar ese comando. Conservar los valores mientras se reutilicen los volúmenes. Solo se publican los puertos 8080 y 8081 en localhost. Comprobar `docker compose ps -a` y `docker compose logs pull`. Esperar a que pull termine correctamente antes de consultar protocolos. Para detener sin perder datos ejecutar `docker compose down`.
 
-Implementar POST /triage/pacientes con WebFlux, validación y PostgreSQL mediante R2DBC. Guardar paciente, auditoría y evento pendiente en una transacción. Probar que un dato inválido produce 400 y no deja registros. Después publicar los eventos pendientes en Kafka y comprobar la recuperación ante fallos.
+## Demostración en PowerShell
+
+```powershell
+$h = @{'X-API-Key'=((Get-Content .env | Where-Object { $_ -like 'API_KEY=*' }) -split '=',2)[1]}
+$t = 'http://localhost:8080/triage'
+$a = 'http://localhost:8081/asistente'
+$body = '{"nombreCompleto":"Caso Uno","edad":35,"frecuenciaCardiaca":130,"presionSistolica":180,"presionDiastolica":110,"spo2":97,"temperatura":36.8,"dolor":8,"gcs":15,"quejaPrincipal":"Dolor toracico"}'
+$p = Invoke-RestMethod "$t/pacientes" -Headers $h -Method Post -Body $body -ContentType application/json
+$p
+Invoke-RestMethod "$t/pacientes/$($p.id)" -Headers $h
+Invoke-RestMethod "$a/estado-urgencias" -Headers $h
+Invoke-RestMethod "$a/alertas" -Headers $h
+Invoke-RestMethod "$t/pacientes/$($p.id)/estado" -Method Patch -Headers $h -Body '{"estado":"EN_CONSULTA"}' -ContentType application/json
+Invoke-RestMethod "$t/pacientes/$($p.id)/estado" -Method Patch -Headers $h -Body '{"estado":"ALTA"}' -ContentType application/json
+Invoke-RestMethod "$t/reportes/operacion?desde=2026-01-01T00:00:00Z&hasta=2027-01-01T00:00:00Z" -Headers $h
+Invoke-RestMethod "$a/consulta" -Headers $h -Method Post -Body '{"pregunta":"Cuando se administra el primer antibiotico en sepsis?"}' -ContentType application/json
+```
+
+El registro devuelve 201, CRITICO, REGISTRADO y 5 minutos por defecto. Repetir el alta devuelve 409. Los conteos pueden tardar unos segundos. Para probar la alerta, añadir líneas SLA=0,10,30,60,120 e INTERVAL_MS=1000 en .env, repetir el arranque y registrar otro paciente sin pasarlo a consulta. El SLA queda fijado al registrarse. Usar solo datos ficticios.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  Cliente --> T[Triaje WebFlux]
+  T -->|R2DBC| P[(PostgreSQL)]
+  P -->|Auditoría pendiente| T
+  T -->|JSON| K[Kafka]
+  K --> A[Asistente WebFlux]
+  Cliente --> A
+  A --> R[(Redis)]
+  A --> S[Spring AI y corpus]
+  S --> O[Ollama]
+  A -->|SSE| Equipo
+```
+
+Java 21, Spring Boot 3, Maven, Reactor. Dos aplicaciones independientes y un módulo común de autenticación. Los controladores coordinan operaciones reactivas, la clasificación es una función pura y PostgreSQL aplica las condiciones concurrentes. Ver [decisiones](docs/decisiones.md).
+
+- RN-01 evalúa la mayor gravedad primero. Solo se especializa el nivel 4 en nivel 5 si la queja corresponde a la lista administrativa, ignorando mayúsculas y espacios externos.
+- RF-05 agrupa por hora UTC del registro en el intervalo [desde,hasta). Las altas directas y esperas abiertas cuentan como registros y se excluyen del promedio y p95. Se omiten horas vacías.
+- Cada API exige X-API-Key excepto las sondas /actuator/health/liveness y /actuator/health/readiness. En Azure exigir HTTPS. Evitar enviar secretos al repositorio o en parámetros de URL.
+- Logs JSON ECS y X-Correlation-ID por solicitud. Métricas Micrometer triage.clasificaciones por nivel, triage.escalamientos y llm.latencia. Para consultar /actuator/metrics, habilitar MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,metrics en red privada.
+
+## Pruebas
+
+Java 21 y Maven 3.9. Ejecutar `mvn verify`. Para incluir ApiTest, definir TEST_DB=true, DB_URL=r2dbc:postgresql://localhost:5432/vida, DB_PASSWORD y API_KEY. Usar exclusivamente una base desechable con usuario vida y permiso de crear tablas. Este test configura SLA cero y modifica registros. La CI crea PostgreSQL temporal y ejecuta también scripts/flujo.py sobre Compose vacío. La IA se simula en pruebas automatizadas. Para evaluar el modelo real repetir las tres preguntas del enunciado y verificar PROTO-001, PROTO-002 y el aviso sin fuentes, respectivamente.
+
+## Entrega
+
+[Despliegue en AKS](docs/azure.md). No hay una URL publicada aún. Antes de entregar, confirmar la ejecución de CI, el acceso del evaluador al repositorio y la URL HTTPS. Compartir la clave por un canal privado separado.
