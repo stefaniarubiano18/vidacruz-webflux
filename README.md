@@ -61,4 +61,4 @@ Java 21 y Maven 3.9. Ejecutar `mvn verify`. Para incluir ApiTest, definir TEST_D
 
 ## Entrega
 
-[Despliegue en AKS](docs/azure.md). No hay una URL publicada aún. Antes de entregar, confirmar la ejecución de CI, el acceso del evaluador al repositorio y la URL HTTPS. Compartir la clave por un canal privado separado.
+[Demo en Azure Container Apps](https://vidacruz.agreeableglacier-cd8bde33.eastus2.azurecontainerapps.io) · [Infraestructura e instrucciones](docs/azure.md). Para las pruebas remotas, utilizar la clave de Azure entregada por canal privado. El entorno de demostración usa almacenamiento efímero y solo admite datos ficticios.
