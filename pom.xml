@@ -1,12 +1,8 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>co.vidacruz</groupId>
-  <artifactId>vidacruz</artifactId>
-  <version>1.0-SNAPSHOT</version>
+  <parent><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.5.7</version></parent>
+  <groupId>co.vidacruz</groupId><artifactId>vidacruz</artifactId><version>1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
-  <modules><module>triage</module></modules>
-  <properties>
-    <maven.compiler.release>21</maven.compiler.release>
-    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-  </properties>
+  <properties><java.version>21</java.version></properties>
+  <modules><module>common</module><module>triage</module><module>asistente</module></modules>
 </project>
