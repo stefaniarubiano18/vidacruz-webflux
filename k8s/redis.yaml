@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: redis}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 8Gi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: redis}
+spec:
+  selector: {app: redis}
+  ports:
+    - port: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: redis}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: redis}
+  template:
+    metadata:
+      labels: {app: redis}
+    spec:
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: redis}
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          volumeMounts:
+            - {name: data, mountPath: /data, subPath: files}
+          readinessProbe:
+            tcpSocket: {port: 6379}
+          args: ["redis-server","--appendonly","yes","--requirepass","$(DB_PASSWORD)"]
+          env:
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: vida, key: DB_PASSWORD}

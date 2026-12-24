@@ -48,6 +48,13 @@ class Urgencias {
                 "NO_URGENTE",0L,"NO_URGENTE_2",0L)),(m,e)->m.put(e.getKey(),Long.valueOf(e.getValue())));
     }
 
+    @GetMapping(value="/alertas/stream",produces="text/event-stream")
+    Flux<JsonNode> avisos() {
+        return Flux.defer(this::alertas).repeatWhen(done->done.delayElements(java.time.Duration.ofSeconds(5)))
+            .distinct(e->e.get("id").asText(),()->new java.util.LinkedHashSet<String>())
+            .take(java.time.Duration.ofMinutes(15));
+    }
+
     @GetMapping("/alertas")
     Flux<JsonNode> alertas() {
         return redis.opsForList().range("alertas",0,99).map(s->{
@@ -55,3 +62,4 @@ class Urgencias {
         });
     }
 }
+

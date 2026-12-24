@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: db}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 8Gi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: db}
+spec:
+  selector: {app: db}
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: db}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: db}
+      containers:
+        - name: db
+          image: postgres:16-alpine
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data, subPath: files}
+          readinessProbe:
+            tcpSocket: {port: 5432}
+          env:
+            - {name: POSTGRES_DB, value: "vida"}
+            - {name: POSTGRES_USER, value: "vida"}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: vida, key: DB_PASSWORD}

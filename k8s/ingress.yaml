@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: vida}
+spec:
+  ingressClassName: INGRESS_CLASS
+  tls:
+    - hosts: [PUBLIC_HOST]
+      secretName: vida-tls
+  rules:
+    - host: PUBLIC_HOST
+      http:
+        paths:
+          - path: /triage
+            pathType: Prefix
+            backend:
+              service: {name: triage, port: {number: 8080}}
+          - path: /asistente
+            pathType: Prefix
+            backend:
+              service: {name: asistente, port: {number: 8080}}
