@@ -57,8 +57,11 @@ Java 21, Spring Boot 3, Maven, Reactor. Dos aplicaciones independientes y un mó
 
 ## Pruebas
 
+Consulta la [guía de Postman](postman/README.md) y la [auditoría por requisito](docs/auditoria.md). Las dos colecciones se importan con un entorno Local o Azure. La clave se configura solo en el valor local de apiKey.
+
 Java 21 y Maven 3.9. Ejecutar `mvn verify`. Para incluir ApiTest, definir TEST_DB=true, DB_URL=r2dbc:postgresql://localhost:5432/vida, DB_PASSWORD y API_KEY. Usar exclusivamente una base desechable con usuario vida y permiso de crear tablas. Este test configura SLA cero y modifica registros. La CI crea PostgreSQL temporal y ejecuta también scripts/flujo.py sobre Compose vacío. La IA se simula en pruebas automatizadas. Para evaluar el modelo real repetir las tres preguntas del enunciado y verificar PROTO-001, PROTO-002 y el aviso sin fuentes, respectivamente.
 
 ## Entrega
 
 [Demo en Azure Container Apps](https://vidacruz.agreeableglacier-cd8bde33.eastus2.azurecontainerapps.io) · [Infraestructura e instrucciones](docs/azure.md). Para las pruebas remotas, utilizar la clave de Azure entregada por canal privado. El entorno de demostración usa almacenamiento efímero y solo admite datos ficticios.
+
