@@ -18,9 +18,17 @@ services:
     image: redis:7-alpine
     command: ["redis-server","--appendonly","yes","--requirepass","${DB_PASSWORD}"]
     volumes: ["cache:/data"]
+  kafka-init:
+    image: apache/kafka:3.9.1
+    user: "0:0"
+    entrypoint: ["chown","1000:1000","/events"]
+    volumes: ["events:/events"]
   kafka:
+    depends_on:
+      kafka-init: {condition: service_completed_successfully}
     image: apache/kafka:3.9.1
     environment:
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx256m"
       KAFKA_NODE_ID: "1"
       KAFKA_PROCESS_ROLES: "broker,controller"
       KAFKA_CONTROLLER_QUORUM_VOTERS: "1@localhost:9093"

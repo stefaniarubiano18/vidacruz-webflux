@@ -19,7 +19,7 @@ def esperar(test):
         try:
             if test():
                 return
-        except URLError:
+        except (URLError, ConnectionError, TimeoutError):
             pass
         time.sleep(2)
     raise AssertionError(f"No se cumplió la condición {test.__name__}")
