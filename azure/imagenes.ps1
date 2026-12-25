@@ -1,4 +1,4 @@
-param([string]$Region="eastus2",[string]$Version="afc09a8",[string]$VersionAsistente="vector-v1")
+param([string]$Region="eastus2",[string]$Version="afc09a8",[string]$VersionAsistente="vector-v2")
 $ErrorActionPreference="Stop"
 $id=az account show --query id -o tsv
 $sub=az rest --url "https://management.azure.com/subscriptions/${id}?api-version=2022-12-01" | ConvertFrom-Json

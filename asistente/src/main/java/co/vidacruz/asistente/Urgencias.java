@@ -1,6 +1,8 @@
 package co.vidacruz.asistente;
 
 import java.util.*;
+import java.time.Duration;
+import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.data.redis.core.ReactiveStringRedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
@@ -49,10 +51,15 @@ class Urgencias {
     }
 
     @GetMapping(value="/alertas/stream",produces="text/event-stream")
-    Flux<JsonNode> avisos() {
-        return Flux.defer(this::alertas).repeatWhen(done->done.delayElements(java.time.Duration.ofSeconds(5)))
+    Flux<ServerSentEvent<JsonNode>> avisos() {
+        var eventos = Flux.defer(this::alertas).repeatWhen(done->done.delayElements(Duration.ofSeconds(5)))
             .distinct(e->e.get("id").asText(),()->new java.util.LinkedHashSet<String>())
-            .take(java.time.Duration.ofMinutes(15));
+            .map(e -> ServerSentEvent.builder(e).id(e.get("id").asText()).build());
+        // Un comentario SSE mantiene el proxy activo sin emitir un mensaje clínico.
+        var latidos = Flux.interval(Duration.ZERO,Duration.ofSeconds(20))
+            .onBackpressureDrop()
+            .map(i -> ServerSentEvent.<JsonNode>builder().comment("activo").build());
+        return Flux.merge(latidos,eventos).take(Duration.ofMinutes(15));
     }
 
     @GetMapping("/alertas")
